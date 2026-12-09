@@ -2,447 +2,60 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#10131a">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PS3 Remote">
+<meta name="format-detection" content="telephone=no">
 <title>PS3 webMAN Remote</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>
 :root{
   color-scheme: dark;
-  --bg: #0f1219;
-  --panel: #1a202b;
-  --line: #303b4d;
-  --txt: #f3f6fb;
-  --muted: #9eacc0;
-  --accent: #67a8ff;
-  --good: #62d6a5;
-  --warn: #ffbd69;
-  --danger: #ff7373;
+  --bg:#0b0e14;
+  --bg-top:#151d2b;
+  --panel:#151b26;
+  --panel-2:#1a2230;
+  --line:#232b3a;
+  --line-2:#2f3a4d;
+  --txt:#f2f5fa;
+  --muted:#93a1b7;
+  --dim:#6d7b90;
+  --accent:#67a8ff;
+  --good:#5fd39c;
+  --warn:#ffc06a;
+  --danger:#ff7373;
+  --gold:#e6bf76;
+  --st: env(safe-area-inset-top, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  --sl: env(safe-area-inset-left, 0px);
+  --sr: env(safe-area-inset-right, 0px);
+  --face: clamp(62px, 18.5vw, 78px);
+  --dp: clamp(52px, 15vw, 62px);
+  --well: clamp(106px, 29vw, 132px);
+  --radius: 18px;
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+button, input{ font-family:inherit; }
+html,body{ height:100%; }
 body{
-  margin: 0;
-  background: linear-gradient(160deg, #121824, #0c0f15 65%);
-  color: var(--txt);
-  font: 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  padding: env(safe-area-inset-top) 12px calc(20px + env(safe-area-inset-bottom));
+  margin:0;
+  height:100vh;
+  height:100dvh;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  overflow:hidden;
+  background:#0b0e14 radial-gradient(130% 90% at 50% -15%, #1a2537 0%, #0f1520 42%, #0b0e14 72%) no-repeat fixed;
+  color:var(--txt);
+  font:16px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -webkit-user-select:none;
+  user-select:none;
+  touch-action:manipulation;
 }
-header{
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: #10131aee;
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
-  padding: 12px 0 10px;
-}
-h1{ font-size: 20px; margin: 0 0 4px; }
-.sub{ font-size: 12px; color: var(--muted); }
-.status{
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-}
-.dot{ width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
-#status{ font-size: 12px; color: var(--muted); flex: 1; }
-input{
-  background: #0d1118;
-  color: var(--txt);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 11px 14px;
-  font-size: 15px;
-  width: 100%;
-}
-button, .link{
-  border: 1px solid var(--line);
-  background: linear-gradient(180deg, #2a3546, #202938);
-  color: var(--txt);
-  border-radius: 12px;
-  padding: 12px 10px;
-  font-weight: 700;
-  font-size: 14px;
-  min-height: 48px;
-  touch-action: manipulation;
-  cursor: pointer;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-button:active, .link:active{ transform: scale(0.96); background: #3a4a62; }
-button.blue{ background: linear-gradient(180deg, #347bd0, #235a9e); border-color: #468fe9; }
-button.green{ background: linear-gradient(180deg, #267e66, #195844); border-color: #318c71; }
-button.red{ background: linear-gradient(180deg, #963d48, #672b35); border-color: #a84a56; }
-button.small{ min-height: 38px; font-size: 12px; padding: 6px 10px; }
-
-section{
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 14px;
-  margin: 12px 0;
-}
-h2{
-  font-size: 16px;
-  margin: 0 0 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.hint{
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--muted);
-  margin: 6px 0 0;
-}
-.grid{ display: grid; gap: 8px; }
-.grid.two{ grid-template-columns: repeat(2, 1fr); }
-.grid.three{ grid-template-columns: repeat(3, 1fr); }
-
-/* Controller */
-.pad{
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  max-width: 300px;
-  margin: 0 auto 14px;
-}
-.pad button{ min-height: 60px; font-size: 20px; }
-.blank{ visibility: hidden; }
-.center-box{
-  display: grid;
-  place-items: center;
-  border: 1px dashed var(--line);
-  border-radius: 10px;
-  color: var(--muted);
-  font-size: 11px;
-  padding: 6px;
-}
-.face{
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-  max-width: 240px;
-  margin: 0 auto 12px;
-}
-.face button{
-  border-radius: 50%;
-  aspect-ratio: 1;
-  min-height: 0;
-  font-size: 20px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-}
-.face .cross{ background: #245f9a; }
-.face .circle{ background: #873d4b; }
-.face .square{ background: #326b58; }
-.face .triangle{ background: #65528f; }
-
-.analogWrap{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
-.analog{
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
-}
-.analog button{ min-height: 44px; padding: 6px; font-size: 13px; }
-.kbd{ font-size: 11px; color: var(--muted); text-align: center; margin-bottom: 4px; }
-
-details{
-  border-top: 1px solid var(--line);
-  padding-top: 10px;
-  margin-top: 10px;
-}
-summary{ font-weight: 700; cursor: pointer; color: var(--accent); }
-
-footer{
-  text-align: center;
-  color: var(--muted);
-  font-size: 11px;
-  padding: 16px 0;
-}
-
-.row{ display: flex; gap: 8px; align-items: center; }
-.row > * { flex: 1; }
-.row input{ flex: 2; }
-
-#log{
-  max-height: 120px;
-  overflow-y: auto;
-  font-size: 11px;
-  color: var(--muted);
-  background: #0a0c12;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px;
-  margin-top: 8px;
-}
-#log div{ margin-bottom: 4px; border-bottom: 1px solid #1a202b; padding-bottom: 4px; }
-#log div:last-child{ border-bottom: none; margin-bottom: 0; }
-</style>
-</head>
-<body>
-
-<header>
-  <h1>PS3 webMAN Remote</h1>
-  <div class="sub">Telecomando mobile · webMAN MOD</div>
-  <div class="status">
-    <span class="dot" id="dot"></span>
-    <span id="status">Pronto · 192.168.1.64</span>
-    <button class="small" onclick="ping()">Test</button>
-  </div>
-</header>
-
-<section style="background:#1a202b;border-color:#347bd0;">
-  <p style="margin:0;font-size:13px;color:#67a8ff;">
-    ⚠️ Ogni tasto <b>apre la pagina di comando</b> della PS3, poi dopo ~1,5 secondi la chiude e torna qui.
-  </p>
-</section>
-
-<!-- Connessione -->
-<section>
-  <h2>🔌 Connessione</h2>
-  <div class="row">
-    <input id="ip" type="text" value="192.168.1.64" placeholder="IP PS3">
-    <button class="blue small" onclick="saveIP()">Imposta IP</button>
-  </div>
-  <p class="hint">Telefono e PS3 sulla stessa rete Wi‑Fi.</p>
-</section>
-
-<!-- Controller virtuale -->
-<section>
-  <h2>🎮 Controller virtuale</h2>
-
-  <div class="pad">
-    <div class="blank"></div>
-    <button onclick="pad('up')">▲</button>
-    <div class="blank"></div>
-    <button onclick="pad('left')">◀</button>
-    <div class="center-box">D‑PAD</div>
-    <button onclick="pad('right')">▶</button>
-    <div class="blank"></div>
-    <button onclick="pad('down')">▼</button>
-    <div class="blank"></div>
-  </div>
-
-  <div class="face">
-    <div class="blank"></div>
-    <button class="triangle" onclick="pad('triangle')">△</button>
-    <div class="blank"></div>
-    <button class="square" onclick="pad('square')">□</button>
-    <button class="cross" onclick="pad('cross')">✕</button>
-    <button class="circle" onclick="pad('circle')">○</button>
-    <div class="blank"></div>
-    <button class="blue" onclick="pad('psbtn')">PS</button>
-    <div class="blank"></div>
-  </div>
-
-  <div class="grid three" style="margin-top: 10px">
-    <button onclick="pad('select')">SELECT</button>
-    <button onclick="pad('start')">START</button>
-    <button onclick="pad('psbtn')">PS</button>
-    <button onclick="pad('l1')">L1</button>
-    <button onclick="pad('r1')">R1</button>
-    <button onclick="pad('l2')">L2</button>
-    <button onclick="pad('r2')">R2</button>
-    <button onclick="pad('l3')">L3</button>
-    <button onclick="pad('r3')">R3</button>
-  </div>
-
-  <details>
-    <summary>Leva analogica virtuale</summary>
-    <div class="analogWrap">
-      <div>
-        <div class="kbd">SINISTRA</div>
-        <div class="analog">
-          <div class="blank"></div>
-          <button onclick="pad('analogL_up')">▲</button>
-          <div class="blank"></div>
-          <button onclick="pad('analogL_left')">◀</button>
-          <button onclick="pad('l3')">L3</button>
-          <button onclick="pad('analogL_right')">▶</button>
-          <div class="blank"></div>
-          <button onclick="pad('analogL_down')">▼</button>
-          <div class="blank"></div>
-        </div>
-      </div>
-      <div>
-        <div class="kbd">DESTRA</div>
-        <div class="analog">
-          <div class="blank"></div>
-          <button onclick="pad('analogR_up')">▲</button>
-          <div class="blank"></div>
-          <button onclick="pad('analogR_left')">◀</button>
-          <button onclick="pad('r3')">R3</button>
-          <button onclick="pad('analogR_right')">▶</button>
-          <div class="blank"></div>
-          <button onclick="pad('analogR_down')">▼</button>
-          <div class="blank"></div>
-        </div>
-      </div>
-    </div>
-  </details>
-
-  <div class="grid two" style="margin-top: 10px">
-    <button onclick="pad('release')">Rilascia tutti i tasti</button>
-    <button onclick="pad('off')">Disattiva pad virtuale</button>
-  </div>
-  <p class="hint">Ogni pressione apre la pagina di webMAN, poi torna qui automaticamente.</p>
-</section>
-
-<!-- Giochi e contenuti -->
-<section>
-  <h2>💿 Giochi e contenuti</h2>
-  <div class="grid three">
-    <button class="blue" onclick="invoke('/games.ps3')">Libreria giochi</button>
-    <button onclick="invoke('/index.ps3')">Indice giochi</button>
-    <button onclick="invoke('/refresh.ps3')">Aggiorna lista</button>
-    <button onclick="invoke('/xmb.ps3$exit')">Esci → XMB</button>
-    <button onclick="invoke('/xmb.ps3$reloadgame')">Ricarica gioco</button>
-    <button onclick="invoke('/xmb.ps3$eject')">Espelli disco virtuale</button>
-    <button onclick="invoke('/xmb.ps3$insert')">Reinserisci disco virtuale</button>
-    <button onclick="invoke('/eject.ps3')">Espelli disco fisico</button>
-    <button onclick="invoke('/insert.ps3')">Inserisci disco fisico</button>
-    <button onclick="invoke('/unmount.ps3')">Smonta gioco</button>
-    <button onclick="invoke('/reloadxmb.ps3')">Ricarica XMB</button>
-    <button onclick="invoke('/file.ps3')">File manager</button>
-  </div>
-  <div class="row" style="margin-top: 10px">
-    <input id="game" type="text" placeholder="Nome gioco o percorso ISO">
-    <button class="blue" onclick="mountGame()">Monta</button>
-  </div>
-  <p class="hint">Alcune voci aprono una pagina sul browser della PS3 (normale). Qui torna automaticamente.</p>
-</section>
-
-<!-- Stato e impostazioni -->
-<section>
-  <h2>⚙️ Stato e impostazioni</h2>
-  <div class="grid three">
-    <button onclick="invoke('/cpursx_ps3')">Temp. CPU / RSX</button>
-    <button onclick="invoke('/setup.ps3')">Setup webMAN</button>
-    <button onclick="invoke('/combos.html')">Editor combinazioni</button>
-    <button onclick="invoke('/admin.ps3?')">Stato admin</button>
-    <button onclick="invoke('/extgd.ps3?status')">Stato gameDATA</button>
-    <button onclick="invoke('/extgd.ps3')">Attiva/Disattiva gameDATA</button>
-    <button onclick="invoke('/reloadxmb.ps3')">Ricarica XMB</button>
-  </div>
-</section>
-
-<!-- Comandi di sistema -->
-<section>
-  <h2>🔌 Comandi di sistema</h2>
-  <div class="grid two">
-    <button onclick="invoke('/restart.ps3')">Riavvia PS3</button>
-    <button onclick="invoke('/reboot.ps3?soft')">Riavvio soft</button>
-    <button class="red" onclick="confirmSend('/shutdown.ps3', 'Spegni la PS3?')">Spegni PS3</button>
-    <button class="red" onclick="confirmSend('/reboot.ps3?hard', 'Riavvio forzato?')">Forza riavvio</button>
-  </div>
-  <p class="hint">Questi comandi interrompono la sessione corrente. Usali solo quando necessario.</p>
-</section>
-
-<!-- Sequenza personalizzata -->
-<section>
-  <h2>⌨️ Sequenza personalizzata</h2>
-  <div class="row">
-    <input id="sequence" type="text" placeholder="es. down_l1_l2_r1_r2_l3_hold">
-    <button class="blue" onclick="sequenceSend()">Invia sequenza</button>
-  </div>
-  <p class="hint">Nomi separati da underscore: up, down, left, right, cross, circle, square, triangle, l1, l2, r1, r2, l3, r3, select, start, psbtn, hold, release.</p>
-</section>
-
-<footer>Interfaccia non ufficiale. Le funzioni disponibili dipendono dalla versione di webMAN MOD installata.</footer>
-
-<script>
-let currentWin = null;
-
-const ipField = document.getElementById('ip');
-const statusEl = document.getElementById('status');
-const dotEl = document.getElementById('dot');
-
-function base() {
-  let ip = ipField.value.trim();
-  ip = ip.replace(/^https?:\/\//, '');
-  ip = ip.replace(/\/.*$/, '');
-  if (!ip) ip = '192.168.1.64';
-  return 'http://' + ip;
-}
-
-function setStatus(text, ok = true) {
-  statusEl.textContent = text;
-  dotEl.style.background = ok ? 'var(--good)' : 'var(--warn)';
-}
-
-function log(msg) {
-  const el = document.getElementById('log');
-  if (!el) return;
-  const div = document.createElement('div');
-  div.textContent = new Date().toLocaleTimeString() + ' - ' + msg;
-  el.appendChild(div);
-  el.scrollTop = el.scrollHeight;
-}
-
-// CORRETTO: ora concatena correttamente base + path + separatore + timestamp
-function invoke(path) {
-  const sep = path.includes('?') ? '&' : '?';
-  const url = base() + path + sep + '_=' + Date.now();
-
-  if (currentWin && !currentWin.closed) {
-    try { currentWin.close(); } catch (e) {}
-  }
-
-  currentWin = window.open(url, '_blank');
-  setStatus('Aperto: ' + path, true);
-  log('Aperto: ' + url);
-
-  setTimeout(() => {
-    if (currentWin && !currentWin.closed) {
-      try {
-        currentWin.close();
-        log('Chiuso e ritorno');
-      } catch (e) {
-        log('Impossibile chiudere automaticamente (blocco browser)');
-      }
-    }
-    window.focus();
-    setStatus('Pronto · ' + base(), true);
-  }, 1500);
-}
-
-function pad(key) {
-  invoke('/pad.ps3?' + encodeURIComponent(key));
-}
-
-function saveIP() {
-  setStatus('IP impostato: ' + base(), true);
-  log('IP impostato: ' + base());
-}
-
-function ping() {
-  invoke('/cpursx_ps3');
-}
-
-function mountGame() {
-  const v = document.getElementById('game').value.trim();
-  if (!v) {
-    setStatus('Inserisci un nome o percorso', false);
-    return;
-  }
-  const clean = v.startsWith('/') ? v : '/' + v;
-  invoke('/mount.ps3' + encodeURIComponent(clean));
-}
-
-function sequenceSend() {
-  const v = document.getElementById('sequence').value.trim().replace(/\s+/g, '_');
-  if (v) invoke('/pad.ps3?' + encodeURIComponent(v));
-}
-
-function confirmSend(path, msg) {
-  if (confirm(msg)) invoke(path);
-}
-
-setStatus('Pronto · ' + base(), true);
-</script>
-
-</body>
-</html>
+h1,h2,h3,p{ margin:0; }
